@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LKPD Pertemuan 2 - Reactive Race Lab</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 2s infinite;
+        }
+        
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+            padding: 40px 30px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '⚗️';
+            position: absolute;
+            font-size: 150px;
+            opacity: 0.1;
+            right: -20px;
+            top: -20px;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.95;
+        }
+        
+        .content {
+            padding: 30px;
+            position: relative;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, #faf5ff 0%, #fce7f3 100%);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid #a855f7;
+            position: relative;
+        }
+        
+        .section-title {
+            color: #7c3aed;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title::before {
+            content: '✨';
+            font-size: 24px;
+        }
+        
+        .tujuan-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .tujuan-list li {
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            background: white;
+            border-radius: 10px;
+            border-left: 3px solid #ec4899;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .tujuan-list li::before {
+            content: '🎯 ';
+            margin-right: 8px;
+        }
+        
+        .keselamatan-box {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #ef4444;
+        }
+        
+        .keselamatan-box ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .keselamatan-box li {
+            padding: 8px 0;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .keselamatan-box li::before {
+            content: '⚠️ ';
+            margin-right: 8px;
+        }
+        
+        .input-box {
+            background: white;
+            border: 2px dashed #a855f7;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            min-height: 80px;
+        }
+        
+        .input-box label {
+            display: block;
+            color: #7c3aed;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .input-box textarea {
+            width: 100%;
+            border: none;
+            outline: none;
+            resize: vertical;
+            font-family: 'Poppins', sans-serif;
+            font-size: 13px;
+            color: #333;
+            min-height: 50px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        thead {
+            background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+            color: white;
+        }
+        
+        th {
+            padding: 15px 10px;
+            font-weight: 600;
+            font-size: 13px;
+            text-align: left;
+        }
+        
+        td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #f3e8ff;
+            font-size: 12px;
+        }
+        
+        tbody tr:hover {
+            background: #faf5ff;
+        }
+        
+        .bahan-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 15px 0;
+        }
+        
+        .bahan-card {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid #e9d5ff;
+        }
+        
+        .bahan-card h4 {
+            color: #7c3aed;
+            font-size: 15px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .bahan-card ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .bahan-card li {
+            padding: 5px 0;
+            font-size: 13px;
+        }
+        
+        .bahan-card li::before {
+            content: '🔬 ';
+            margin-right: 5px;
+        }
+        
+        .langkah-kerja {
+            counter-reset: step-counter;
+        }
+        
+        .langkah-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            border-left: 4px solid #ec4899;
+            position: relative;
+            padding-left: 60px;
+        }
+        
+        .langkah-item::before {
+            counter-increment: step-counter;
+            content: counter(step-counter);
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+        }
+        
+        .konsep-box {
+            background: linear-gradient(135deg, #ddd6fe 0%, #fbcfe8 100%);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+        
+        .konsep-box ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .konsep-box li {
+            padding: 8px 0;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+        
+        .konsep-box li::before {
+            content: '💡 ';
+            margin-right: 8px;
+        }
+        
+        .footer {
+            background: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
+            padding: 20px;
+            text-align: center;
+            color: white;
+        }
+        
+        .footer p {
+            font-size: 14px;
+            margin: 5px 0;
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+            }
+            .stars {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="stars" id="stars"></div>
+        
+        <div class="header">
+            <h1>⚡ LKPD PERTEMUAN 2 ⚡</h1>
+            <h2>Eksperimen Daya Pengoksidasi dan Pereduksi Logam</h2>
+            <p>"Reactive Race Lab"</p>
+            <p style="margin-top: 15px; font-size: 13px;">
+                <strong>Mata Pelajaran:</strong> Kimia | 
+                <strong>Materi:</strong> Reaksi Redoks – Reaktivitas Logam
+            </p>
+        </div>
+        
+        <div class="content">
+            <!-- Section A: Tujuan Pembelajaran -->
+            <div class="section">
+                <h3 class="section-title">A. Tujuan Pembelajaran</h3>
+                <p style="margin-bottom: 15px; font-size: 14px; color: #666;">Setelah kegiatan ini, siswa mampu:</p>
+                <ul class="tujuan-list">
+                    <li>Menjelaskan hubungan antara kecenderungan melepas elektron dengan reaktivitas logam</li>
+                    <li>Mengamati dan mengidentifikasi logam yang mengalami oksidasi dan ion logam yang mengalami reduksi</li>
+                    <li>Menyusun urutan reaktivitas logam berdasarkan hasil eksperimen</li>
+                    <li>Menyimpulkan daya pengoksidasi dan pereduksi logam berdasarkan bukti eksperimen</li>
+                </ul>
+            </div>
+            
+            <!-- Section B: Keselamatan -->
+            <div class="section">
+                <h3 class="section-title">B. Petunjuk Keselamatan</h3>
+                <div class="keselamatan-box">
+                    <ul>
+                        <li>Gunakan sarung tangan dan kacamata laboratorium</li>
+                        <li>Jangan menyentuh larutan kimia dengan tangan langsung</li>
+                        <li>Catat setiap perubahan tanpa menyentuh logam saat reaksi berlangsung</li>
+                        <li>Cuci tangan setelah praktikum selesai</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Section C: Memahami -->
+            <div class="section">
+                <h3 class="section-title">C. Memahami</h3>
+                
+                <h4 style="color: #7c3aed; font-size: 16px; margin: 20px 0 10px 0;">1. Kajian Awal</h4>
+                <p style="margin-bottom: 10px; font-size: 14px;">Baca dan pahami konsep berikut sebelum eksperimen:</p>
+                <div class="konsep-box">
+                    <ul>
+                        <li>Logam yang teroksidasi → melepas elektron → bilangan oksidasi naik</li>
+                        <li>Ion logam yang tereduksi → menerima elektron → bilangan oksidasi turun</li>
+                        <li>Reaksi penggantian terjadi jika logam lebih reaktif mampu mereduksi ion logam kurang reaktif</li>
+                        <li>Logam yang lebih reaktif memiliki daya reduksi lebih kuat</li>
+                    </ul>
+                </div>
+                
+                <h4 style="color: #7c3aed; font-size: 16px; margin: 20px 0 10px 0;">2. Prediksi</h4>
+                <p style="margin-bottom: 10px; font-size: 14px;">Sebelum melakukan percobaan, jawablah:</p>
+                
+                <div class="input-box">
+                    <label>a. Menurut kamu, urutan reaktivitas logam Zn, Fe, Cu, dan Mg dari yang paling reaktif hingga paling tidak reaktif adalah:</label>
+                    <textarea rows="2"></textarea>
+                </div>
+                
+                <div class="input-box">
+                    <label>b. Alasanmu:</label>
+                    <textarea rows="3"></textarea>
+                </div>
+            </div>
+            
+            <!-- Section D: Mengaplikasi -->
+            <div class="section">
+                <h3 class="section-title">D. Mengaplikasi – Eksperimen Reactive Race Lab</h3>
+                
+                <h4 style="color: #7c3aed; font-size: 16px; margin: 20px 0 10px 0;">1. Bahan dan Alat</h4>
+                <div class="bahan-grid">
+                    <div class="bahan-card">
+                        <h4>🧪 Logam</h4>
+                        <ul>
+                            <li>Zn (Seng)</li>
+                            <li>Fe (Besi)</li>
+                            <li>Cu (Tembaga)</li>
+                            <li>Mg (Magnesium)</li>
+                        </ul>
+                    </div>
+                    <div class="bahan-card">
+                        <h4>💧 Larutan Ion Logam</h4>
+                        <ul>
+                            <li>CuSO₄(aq)</li>
+                            <li>ZnSO₄(aq)</li>
+                            <li>FeSO₄(aq)</li>
+                            <li>MgSO₄(aq)</li>
+                        </ul>
+                    </div>
+                    <div class="bahan-card">
+                        <h4>🔧 Peralatan</h4>
+                        <ul>
+                            <li>Tabung reaksi / gelas kecil</li>
+                            <li>Pinset</li>
+                            <li>Label</li>
+                            <li>Kertas pengamatan</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <h4 style="color: #7c3aed; font-size: 16px; margin: 25px 0 15px 0;">2. Langkah Kerja</h4>
+                <div class="langkah-kerja">
+                    <div class="langkah-item">Masukkan masing-masing logam ke dalam larutan ion logam lain sesuai tabel percobaan</div>
+                    <div class="langkah-item">Diamkan selama beberapa menit dan amati perubahan yang terjadi</div>
+                    <div class="langkah-item">Catat perubahan warna larutan, pelapisan logam, endapan, atau perubahan warna logam</div>
+                    <div class="langkah-item">Tentukan logam yang teroksidasi dan ion logam yang tereduksi</div>
+                    <div class="langkah-item">Tuliskan persamaan ionik sederhana untuk reaksi yang terjadi</div>
+                    <div class="langkah-item">Susun urutan reaktivitas logam berdasarkan data aktual</div>
+                </div>
+                
+                <h4 style="color: #7c3aed; font-size: 16px; margin: 25px 0 15px 0;">3. Tabel Pengamatan</h4>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Sistem Reaksi</th>
+                            <th>Reaksi Terjadi?</th>
+                            <th>Bukti Visual</th>
+                            <th>Logam Teroksidasi</th>
+                            <th>Ion Tereduksi</th>
+                            <th>Persamaan Ionik Sederhana</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Zn + Cu²⁺</strong></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Fe + Cu²⁺</strong></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Cu + Zn²⁺</strong></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Mg + Zn²⁺</strong></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Mg + Cu²⁺</strong></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Fe + Zn²⁺</strong></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <h4 style="color: #7c3aed; font-size: 16px; margin: 25px 0 15px 0;">4. Analisis Data</h4>
+                
+                <div class="input-box">
+                    <label>a. Logam yang paling mudah teroksidasi adalah:</label>
+                    <textarea rows="2"></textarea>
+                </div>
+                
+                <div class="input-box">
+                    <label>b. Logam yang menjadi reduktor paling kuat adalah:</label>
+                    <textarea rows="2"></textarea>
+                </div>
+                
+                <div class="input-box">
+                    <label>c. Ion logam yang menjadi oksidator paling kuat adalah:</label>
+                    <textarea rows="2"></textarea>
+                </div>
+                
+                <div class="input-box">
+                    <label>d. Susun urutan reaktivitas logam dari paling reaktif ke paling tidak reaktif:</label>
+                    <textarea rows="2"></textarea>
+                </div>
+                
+                <div class="input-box">
+                    <label>e. Apakah urutan reaktivitasmu sesuai dengan deret aktivitas logam? Jelaskan:</label>
+                    <textarea rows="3"></textarea>
+                </div>
+            </div>
+            
+            <!-- Section E: Merefleksi -->
+            <div class="section">
+                <h3 class="section-title">E. Merefleksi</h3>
+                <p style="margin-bottom: 15px; font-size: 14px; color: #666;">Jawablah pertanyaan refleksi berikut:</p>
+                
+                <div class="input-box">
+                    <label>1. Bukti apa yang menunjukkan bahwa suatu logam bertindak sebagai reduktor dalam percobaan ini?</label>
+                    <textarea rows="3"></textarea>
+                </div>
+                
+                <div class="input-box">
+                    <label>2. Dari semua reaksi, reaksi mana yang paling jelas memperlihatkan terjadinya oksidasi dan reduksi? Mengapa?</label>
+                    <textarea rows="3"></textarea>
+                </div>
+                
+                <div class="input-box">
+                    <label>3. Apa hubungan antara kecepatan perubahan visual (warna larutan, pelapisan logam) dengan daya reduksi logam tersebut?</label>
+                    <textarea rows="3"></textarea>
+                </div>
+                
+                <div class="input-box">
+                    <label>4. Bagaimana eksperimen hari ini membantu kamu memahami konsep reaksi penggantian dan redoks dalam kehidupan sehari-hari (korosi, baterai, pelapisan logam)?</label>
+                    <textarea rows="4"></textarea>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p><strong>✨ Selamat Bereksperimen! ✨</strong></p>
+            <p style="font-size: 12px; margin-top: 10px;">Kimia itu Menyenangkan - Mari Jelajahi Dunia Reaksi Redoks!</p>
+        </div>
+    </div>
+    
+    <script>
+        // Generate random stars
+        const starsContainer = document.getElementById('stars');
+        for (let i = 0; i < 50; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.width = Math.random() * 3 + 2 + 'px';
+            star.style.height = star.style.width;
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.animationDelay = Math.random() * 2 + 's';
+            starsContainer.appendChild(star);
+        }
+        
+        // Print functionality
+        window.addEventListener('load', function() {
+            setTimeout(function() {
+                window.print();
+            }, 500);
+        });
+    </script>
+</body>
+</html>
